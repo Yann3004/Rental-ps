@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Aktivitas Login{% endblock %}
+{% block content %}
+<h1>Aktivitas Login</h1>
+<p class="muted">Riwayat percobaan masuk dan keluar. Halaman ini hanya bisa dibuka admin. Menampilkan 200 catatan terbaru.</p>
+
+<section class="ringkas card" aria-label="Ringkasan 24 jam">
+  <div class="angka">
+    <div><p class="label">Login berhasil (24 jam)</p><p class="num besar c-ok">{{ ringkas.berhasil }}</p></div>
+    <div><p class="label">Login gagal (24 jam)</p><p class="num besar c-over">{{ ringkas.gagal }}</p></div>
+  </div>
+  <div>
+    <p class="label">IP mencurigakan</p>
+    {% if curiga %}
+      <ul class="daftar-curiga">
+        {% for c in curiga %}
+        <li>{{ icon('triangle-alert', 14) }} <span class="num">{{ c.ip }}</span> gagal login {{ c.jumlah }} kali dalam 24 jam</li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted kecil">Tidak ada IP dengan 5 atau lebih percobaan gagal dalam 24 jam terakhir.</p>
+    {% endif %}
+  </div>
+</section>
+
+<nav class="filter-baris" aria-label="Filter status">
+  {% for k, nama in [('semua','Semua'),('BERHASIL','Berhasil'),('GAGAL','Gagal'),('LOGOUT','Logout')] %}
+  <a class="fchip {{ 'aktif' if filter_status == k }}" href="{{ url_for('aktivitas_login', status=k) }}"
+     {% if filter_status == k %}aria-current="true"{% endif %}>{{ nama }}</a>
+  {% endfor %}
+</nav>
+
+<div class="table-wrap">
+<table>
+  <tr><th>Waktu</th><th>Username</th><th>Status</th><th>IP</th><th>Perangkat</th></tr>
+  {% for l in log %}
+  <tr>
+    <td class="num">{{ l.waktu }}</td>
+    <td>{{ l.username }}</td>
+    <td>
+      <span class="chip {{ 'c-ok' if l.status == 'BERHASIL' else ('c-over' if l.status == 'GAGAL' else 'c-rent') }}">{{ l.status|capitalize }}</span>
+    </td>
+    <td class="num">{{ l.ip }}</td>
+    <td class="ua">{{ l.user_agent }}</td>
+  </tr>
+  {% else %}
+  <tr><td colspan="5" class="muted">Belum ada aktivitas.</td></tr>
+  {% endfor %}
+</table>
+</div>
+{% endblock %}

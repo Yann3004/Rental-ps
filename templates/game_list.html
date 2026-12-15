@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Katalog Game{% endblock %}
+{% block content %}
+<h1>Katalog Game</h1>
+
+{% if session.role == 'ADMIN' and seri %}
+<div class="card">
+  <h2>Tambah game</h2>
+  <form method="post" action="{{ url_for('game_tambah') }}" class="grid">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Seri PlayStation
+      <select name="tipe" required>
+        {% for nama_seri in seri %}
+        <option value="{{ nama_seri }}">{{ nama_seri }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Nama game
+      <input type="text" name="nama_game" required maxlength="100" placeholder="mis. God of War Ragnarök">
+    </label>
+    <div>
+      <button type="submit">Tambah</button>
+    </div>
+  </form>
+  <p class="muted">Game ditambahkan ke semua unit dengan seri yang dipilih.</p>
+</div>
+{% endif %}
+
+{% for nama_seri, grup in seri.items() %}
+<h2>{{ nama_seri }}</h2>
+
+<p class="muted">Unit:
+  {% for u in grup.unit %}
+    {% if session.role == 'ADMIN' or u.status != 'Disewa' %}
+      <a href="{{ url_for('playstation_game', ps_id=u.id) }}">{{ u.nama_ps }}</a>
+      <span class="badge {{ u.status|lower }}">{{ u.status }}</span>
+    {% endif %}
+  {% endfor %}
+</p>
+
+<table>
+  <tr><th>Game</th>{% if session.role == 'ADMIN' %}<th>Ada di unit</th><th>Aksi</th>{% endif %}</tr>
+  {% for nama_game, daftar_unit in grup.games.items() %}
+  <tr>
+    <td>{{ nama_game }}</td>
+    {% if session.role == 'ADMIN' %}
+    <td>{{ daftar_unit|join(', ') }}</td>
+    <td>
+      <form method="post" action="{{ url_for('game_hapus') }}" class="inline"
+            data-confirm="Hapus game ini dari {{ nama_seri }}?">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="tipe" value="{{ nama_seri }}">
+        <input type="hidden" name="nama_game" value="{{ nama_game }}">
+        <button type="submit" class="danger">Hapus</button>
+      </form>
+    </td>
+    {% endif %}
+  </tr>
+  {% else %}
+  <tr><td colspan="3">Belum ada game untuk seri ini.</td></tr>
+  {% endfor %}
+</table>
+{% else %}
+<div class="card">
+  <p>Belum ada unit PlayStation, jadi katalog game masih kosong.</p>
+  {% if session.role == 'ADMIN' %}
+  <p>Tambahkan unit di menu <a href="{{ url_for('playstation') }}">Data PS</a>. Katalog game seri tersebut akan terisi otomatis.</p>
+  {% endif %}
+</div>
+{% endfor %}
+{% endblock %}

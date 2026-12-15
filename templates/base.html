@@ -1,0 +1,139 @@
+{% from "_icons.html" import icon %}
+{% set ep = request.endpoint %}
+{% set banner = 'banner-admin' if session.role == 'ADMIN' else 'banner-user' %}
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}PS Rental{% endblock %} - PS Rental</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v='4') }}">
+</head>
+<body class="{% if session.user_id %}app{% if ep == 'dashboard' and ada_gambar('img/banner-admin-user-asli.png') %} has-{{ banner }}{% endif %}{% else %}login-page{% if ada_gambar('img/login-bg.png') %} bg-login{% endif %}{% endif %}">
+
+{% if session.user_id %}
+<div class="app-layout">
+
+    <input type="checkbox" id="menu-toggle" class="menu-toggle">
+
+    <aside class="sidebar">
+      <div class="sidebar-inner">
+        <div class="sidebar-brand">
+            {% if ada_gambar('img/logo.png') %}
+            <img class="brand-logo" src="{{ url_for('static', filename='img/logo.png') }}" alt="">
+            {% else %}
+            <span class="brand-mark">{{ icon('gamepad-2', 30) }}</span>
+            {% endif %}
+            <strong>PS <em>Rental</em></strong>
+            <small>Management System</small>
+        </div>
+
+        <div class="menu-label">Menu</div>
+
+        <nav class="sidebar-menu">
+            <a href="{{ url_for('dashboard') }}"
+               class="menu-link {{ 'aktif' if ep == 'dashboard' }}">{{ icon('house', 20) }}<span>Dashboard</span></a>
+
+            <a href="{{ url_for('playstation') }}"
+               class="menu-link {{ 'aktif' if ep == 'playstation' }}">{{ icon('gamepad-2', 20) }}<span>Data PS</span></a>
+
+            <a href="{{ url_for('game') }}"
+               class="menu-link {{ 'aktif' if ep in ('game', 'playstation_game') }}">{{ icon('gamepad-2', 20) }}<span>Game</span></a>
+
+            {% if session.role == 'ADMIN' %}
+            <a href="{{ url_for('pelanggan') }}"
+               class="menu-link {{ 'aktif' if ep == 'pelanggan' }}">{{ icon('users', 20) }}<span>Pelanggan</span></a>
+
+            <a href="{{ url_for('transaksi') }}"
+               class="menu-link {{ 'aktif' if ep == 'transaksi' }}">{{ icon('receipt-text', 20) }}<span>Transaksi</span></a>
+
+            <a href="{{ url_for('pengembalian') }}"
+               class="menu-link {{ 'aktif' if ep == 'pengembalian' }}">{{ icon('refresh-cw', 20) }}<span>Pengembalian &amp; Riwayat</span></a>
+
+            <a href="{{ url_for('aktivitas_login') }}"
+               class="menu-link {{ 'aktif' if ep == 'aktivitas_login' }}">{{ icon('shield-check', 20) }}<span>Aktivitas Login</span></a>
+            {% endif %}
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="user-info">
+                <span class="avatar">{{ icon('user', 20) }}</span>
+                <span>
+                    <strong>{{ session.username }}</strong>
+                    <small>{{ session.role }}</small>
+                </span>
+            </div>
+
+            <form method="post" action="{{ url_for('logout') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="logout-btn">{{ icon('log-out', 18) }}Logout</button>
+            </form>
+        </div>
+      </div>
+    </aside>
+
+    <label for="menu-toggle" class="backdrop"></label>
+
+    <div class="main-area">
+        <header class="top-header">
+            <label for="menu-toggle" class="menu-btn" aria-label="Buka atau tutup menu">{{ icon('menu', 22) }}</label>
+            <strong class="hdr-title">PS Rental Management System</strong>
+
+            {% if session.role == 'ADMIN' %}
+            <a class="bell" href="{{ url_for('pengembalian') }}"
+               aria-label="{{ lewat_waktu }} sewa lewat waktu">
+                {{ icon('bell', 20) }}
+                {% if lewat_waktu %}<b class="bell-badge">{{ lewat_waktu }}</b>{% endif %}
+            </a>
+            {% endif %}
+
+            <details class="user-menu">
+                <summary>
+                    <span class="hdr-welcome">Selamat datang, {{ session.username }}</span>
+                    {{ icon('chevron-down', 16) }}
+                    <span class="avatar avatar-lg">{{ icon('user', 22) }}</span>
+                </summary>
+                <div class="user-pop">
+                    <p><strong>{{ session.username }}</strong><small>{{ session.role }}</small></p>
+                    <form method="post" action="{{ url_for('logout') }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="logout-btn">{{ icon('log-out', 18) }}Logout</button>
+                    </form>
+                </div>
+            </details>
+        </header>
+
+        <main class="content">
+
+{% else %}
+
+<main class="auth-content">
+
+{% endif %}
+
+    {% block flash %}
+    {% with pesan = get_flashed_messages(with_categories=true) %}
+        {% for kategori, isi in pesan %}
+            <div class="flash {{ kategori }}">{{ isi }}</div>
+        {% endfor %}
+    {% endwith %}
+    {% endblock %}
+
+    {% block content %}{% endblock %}
+
+{% if session.user_id %}
+
+        </main>
+    </div>
+</div>
+
+{% else %}
+
+</main>
+
+{% endif %}
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

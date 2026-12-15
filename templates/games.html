@@ -1,0 +1,39 @@
+
+{% extends "base.html" %}
+{% block title %}Katalog Game{% endblock %}
+
+{% block content %}
+
+<h1>Katalog Game</h1>
+
+<div class="card">
+    <h2>{{ ps.nama_ps }}</h2>
+    <p class="muted">
+        Seri {{ ps.tipe }} |
+        Status: {{ ps.status }}
+    </p>
+
+    <a href="{{ url_for('playstation') }}" class="btn">
+        Kembali ke Data PS
+    </a>
+</div>
+
+<div class="card">
+    <h2>Daftar Game {{ ps.tipe }}</h2>
+
+    <div class="game-list">
+        {% for game in games %}
+        <div class="game-item">
+            <div class="game-number">{{ loop.index }}</div>
+            <div>
+                <strong>{{ game.nama_game }}</strong>
+                <p class="muted">Game tersedia pada unit ini</p>
+            </div>
+        </div>
+        {% else %}
+        <p>Belum ada game untuk unit ini.</p>
+        {% endfor %}
+    </div>
+</div>
+
+{% endblock %}

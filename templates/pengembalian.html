@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Pengembalian & Riwayat{% endblock %}
+{% block content %}
+<h1>Pengembalian &amp; Riwayat</h1>
+
+<h2>Transaksi aktif</h2>
+<p class="muted">Denda keterlambatan: {{ denda_per_jam|rupiah }} per jam (dibulatkan ke atas).</p>
+<table>
+  <tr><th>ID</th><th>Pelanggan</th><th>Unit</th><th>Tgl sewa</th><th>Durasi</th><th>Total</th>
+      {% if session.role == 'ADMIN' %}<th>Proses pengembalian</th>{% endif %}</tr>
+  {% for t in aktif %}
+  <tr>
+    <td>{{ t.id }}</td><td>{{ t.pelanggan }}</td><td>{{ t.nama_ps }}</td>
+    <td>{{ t.tanggal_sewa.replace('T', ' ') }}</td><td>{{ t.durasi }} jam</td>
+    <td>{{ t.total_biaya|rupiah }}</td>
+    {% if session.role == 'ADMIN' %}
+    <td>
+      <form method="post" action="{{ url_for('pengembalian_proses', tid=t.id) }}" class="inline">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="datetime-local" name="waktu_kembali" value="{{ sekarang }}" required>
+        <button type="submit">Kembalikan</button>
+      </form>
+    </td>
+    {% endif %}
+  </tr>
+  {% else %}
+  <tr><td colspan="7">Tidak ada transaksi aktif.</td></tr>
+  {% endfor %}
+</table>
+
+<h2>Riwayat selesai</h2>
+<table>
+  <tr><th>ID</th><th>Pelanggan</th><th>Unit</th><th>Tgl sewa</th><th>Tgl kembali</th>
+      <th>Total</th><th>Denda</th><th>Total bayar</th></tr>
+  {% for t in selesai %}
+  <tr>
+    <td>{{ t.id }}</td><td>{{ t.pelanggan }}</td><td>{{ t.nama_ps }}</td>
+    <td>{{ t.tanggal_sewa.replace('T', ' ') }}</td>
+    <td>{{ (t.tanggal_kembali or '').replace('T', ' ') }}</td>
+    <td>{{ t.total_biaya|rupiah }}</td><td>{{ t.denda|rupiah }}</td>
+    <td><strong>{{ (t.total_biaya + t.denda)|rupiah }}</strong></td>
+  </tr>
+  {% else %}
+  <tr><td colspan="8">Belum ada riwayat.</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

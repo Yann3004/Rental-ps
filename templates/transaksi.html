@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Transaksi Rental{% endblock %}
+{% block content %}
+<h1>Transaksi Rental</h1>
+
+{% if session.role == 'ADMIN' %}
+<div class="card">
+  <h2>Buat transaksi baru</h2>
+  <form method="post" action="{{ url_for('transaksi_buat') }}" class="grid">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Pelanggan
+      <select name="pelanggan_id" id="pelanggan_id">
+        <option value="baru">+ Pelanggan baru</option>
+        {% for p in pelanggan_list %}<option value="{{ p.id }}">{{ p.nama }}</option>{% endfor %}
+      </select>
+    </label>
+    <label class="baru">Nama baru
+      <input type="text" name="nama_baru" maxlength="80">
+    </label>
+    <label>Unit PS (tersedia)
+      <select name="ps_id" id="ps_id" required>
+        {% for u in ps_list %}
+        <option value="{{ u.id }}" data-tarif="{{ u.tarif_per_jam }}">{{ u.nama_ps }} ({{ u.tipe }}) - {{ u.tarif_per_jam|rupiah }}/jam</option>
+        {% else %}
+        <option value="">Tidak ada unit tersedia</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Durasi (jam)
+      <input type="number" name="durasi" id="durasi" min="1" max="72" value="1" required>
+    </label>
+    <div>
+      <p>Estimasi total: <strong id="estimasi">-</strong></p>
+      <button type="submit" {{ 'disabled' if not ps_list }}>Konfirmasi transaksi</button>
+    </div>
+  </form>
+</div>
+{% endif %}
+
+<h2>Riwayat transaksi</h2>
+<table>
+  <tr><th>ID</th><th>Pelanggan</th><th>Unit</th><th>Tgl sewa</th><th>Durasi</th>
+      <th>Total</th><th>Denda</th><th>Status</th>
+      {% if session.role == 'ADMIN' %}<th>Aksi</th>{% endif %}</tr>
+  {% for t in data %}
+  <tr>
+    <td>{{ t.id }}</td><td>{{ t.pelanggan }}</td><td>{{ t.nama_ps }}</td>
+    <td>{{ t.tanggal_sewa.replace('T', ' ') }}</td><td>{{ t.durasi }} jam</td>
+    <td>{{ t.total_biaya|rupiah }}</td><td>{{ t.denda|rupiah }}</td>
+    <td><span class="badge {{ t.status|lower }}">{{ t.status }}</span></td>
+    {% if session.role == 'ADMIN' %}
+    <td>
+      {% if t.status == 'Aktif' %}
+      <form method="post" action="{{ url_for('transaksi_batal', tid=t.id) }}" class="inline"
+            data-confirm="Batalkan transaksi ini?">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="danger">Batalkan</button>
+      </form>
+      {% endif %}
+    </td>
+    {% endif %}
+  </tr>
+  {% else %}
+  <tr><td colspan="9">Belum ada transaksi.</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

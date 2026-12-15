@@ -1,0 +1,14 @@
+services:
+  ps-rental:
+    build: .
+    container_name: ps-rental
+    ports:
+      - "8000:5000"
+    env_file:
+      - .env            # SECRET_KEY, ADMIN_PASSWORD, USER_PASSWORD (tidak ikut masuk image)
+    volumes:
+      - ps-data:/app/data   # database SQLite tetap ada walaupun container dibuat ulang
+    restart: unless-stopped
+
+volumes:
+  ps-data:

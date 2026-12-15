@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+database.db
+data/
+__pycache__/
+*.pyc
+.git
+.gitignore
+venv/
+.venv/
+README.md
+dokumentasi/
+docker-compose.yml
+test_security.py
+requirements-dev.txt
+.pytest_cache/

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Data Pelanggan{% endblock %}
+{% block content %}
+<h1>Data Pelanggan</h1>
+
+<div class="card">
+  <h2>{{ 'Ubah pelanggan' if edit else 'Tambah pelanggan' }}</h2>
+  <form method="post" action="{{ url_for('pelanggan_simpan') }}" class="grid">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% if edit %}<input type="hidden" name="id" value="{{ edit.id }}">{% endif %}
+    <label>Nama
+      <input type="text" name="nama" required maxlength="80" value="{{ edit.nama if edit }}">
+    </label>
+    <div>
+      <button type="submit">Simpan</button>
+      {% if edit %}<a class="btn" href="{{ url_for('pelanggan') }}">Batal</a>{% endif %}
+    </div>
+  </form>
+</div>
+
+<table>
+  <tr><th>ID</th><th>Nama</th><th>Aksi</th></tr>
+  {% for p in data %}
+  <tr>
+    <td>{{ p.id }}</td><td>{{ p.nama }}</td>
+    <td>
+      <a class="btn" href="{{ url_for('pelanggan', edit=p.id) }}">Ubah</a>
+      <form method="post" action="{{ url_for('pelanggan_hapus', pid=p.id) }}" class="inline"
+            data-confirm="Hapus pelanggan ini?">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="danger">Hapus</button>
+      </form>
+    </td>
+  </tr>
+  {% else %}
+  <tr><td colspan="3">Belum ada pelanggan.</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

@@ -1,0 +1,141 @@
+
+{% extends "base.html" %}
+{% block title %}Data PlayStation{% endblock %}
+
+{% block content %}
+
+<h1>Data PlayStation</h1>
+<p class="muted">Kelola unit dan katalog game PlayStation.</p>
+
+{% if session.role == 'ADMIN' %}
+<div class="card">
+    <h2>{{ 'Ubah unit' if edit else 'Tambah unit' }}</h2>
+
+    <form method="post" action="{{ url_for('playstation_simpan') }}" class="grid">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        {% if edit %}
+        <input type="hidden" name="id" value="{{ edit.id }}">
+        {% endif %}
+
+        <label>Nama unit
+            <input type="text" name="nama_ps" required maxlength="50"
+                   value="{{ edit.nama_ps if edit }}">
+        </label>
+
+        <label>Tipe PlayStation
+            <select name="tipe" required>
+                {% for tipe in ['PS1', 'PS2', 'PS3', 'PS4', 'PS5'] %}
+                <option value="{{ tipe }}"
+                    {{ 'selected' if edit and edit.tipe|upper|replace(' ', '') == tipe }}>
+                    {{ tipe }}
+                </option>
+                {% endfor %}
+            </select>
+        </label>
+
+        <label>Tarif per jam (Rp)
+            <input type="number" name="tarif_per_jam" required min="1000"
+                   step="500"
+                   value="{{ edit.tarif_per_jam if edit else 10000 }}">
+        </label>
+
+        <label>Status
+            {% if edit and edit.status == 'Disewa' %}
+                <input type="text" value="Disewa" disabled>
+            {% else %}
+                <select name="status">
+                    <option value="Tersedia"
+                        {{ 'selected' if edit and edit.status == 'Tersedia' }}>
+                        Tersedia
+                    </option>
+                    <option value="Maintenance"
+                        {{ 'selected' if edit and edit.status == 'Maintenance' }}>
+                        Maintenance
+                    </option>
+                </select>
+            {% endif %}
+        </label>
+
+        <div>
+            <button type="submit">Simpan</button>
+            {% if edit %}
+            <a class="btn" href="{{ url_for('playstation') }}">Batal</a>
+            {% endif %}
+        </div>
+    </form>
+</div>
+{% endif %}
+
+<div class="card">
+    <h2>Daftar Unit PlayStation</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nama Unit</th>
+                <th>Tipe</th>
+                <th>Tarif/Jam</th>
+                <th>Status</th>
+                <th>Katalog Game</th>
+                {% if session.role == 'ADMIN' %}
+                <th>Aksi</th>
+                {% endif %}
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for u in unit %}
+            <tr>
+                <td>{{ u.id }}</td>
+                <td>{{ u.nama_ps }}</td>
+                <td>{{ u.tipe }}</td>
+                <td>{{ u.tarif_per_jam|rupiah }}</td>
+                <td>
+                    <span class="badge {{ u.status|lower }}">
+                        {{ u.status }}
+                    </span>
+                </td>
+                <td>
+                    <a class="btn game-btn"
+                       href="{{ url_for('playstation_game', ps_id=u.id) }}">
+                        Lihat Game
+                    </a>
+                </td>
+
+                {% if session.role == 'ADMIN' %}
+                <td>
+                    <a class="btn"
+                       href="{{ url_for('playstation', edit=u.id) }}">
+                        Ubah
+                    </a>
+
+                    <form method="post"
+                          action="{{ url_for('playstation_hapus', ps_id=u.id) }}"
+                          class="inline"
+                          data-confirm="Hapus unit ini?">
+
+                        <input type="hidden" name="csrf_token"
+                               value="{{ csrf_token() }}">
+
+                        <button type="submit" class="danger">
+                            Hapus
+                        </button>
+                    </form>
+                </td>
+                {% endif %}
+            </tr>
+
+            {% else %}
+            <tr>
+                <td colspan="{{ 7 if session.role == 'ADMIN' else 6 }}">
+                    Belum ada unit PlayStation.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}

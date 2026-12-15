@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+
+{% block title %}Login{% endblock %}
+
+{% block flash %}{% endblock %}
+
+{% block content %}
+<div class="login-screen">
+
+    <header class="ls-top">
+        <div class="ls-brand">
+            {% if ada_gambar('img/logo.png') %}
+            <img class="brand-logo" src="{{ url_for('static', filename='img/logo.png') }}" alt="">
+            {% else %}
+            <span class="brand-mark">{{ icon('gamepad-2', 30) }}</span>
+            {% endif %}
+            <div>
+                <b class="wordmark">PS <em>RENTAL</em></b>
+                <small>PLAY &middot; RENT &middot; ENJOY</small>
+            </div>
+        </div>
+
+        <svg class="ls-symbols" viewBox="0 0 330 60" width="330" height="60" fill="none"
+             stroke="currentColor" stroke-width="4" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M30 8 L52 50 H8 Z" />
+            <circle cx="125" cy="30" r="22" />
+            <path d="M200 8 L244 52 M244 8 L200 52" stroke-linecap="round" />
+            <rect x="285" y="8" width="42" height="42" rx="3" />
+        </svg>
+
+        <div class="ls-roles" role="group" aria-label="Pilih peran">
+            <button type="button" class="role-tab aktif" data-user="admin">{{ icon('shield-check', 18) }}Admin</button>
+            <button type="button" class="role-tab" data-user="user">{{ icon('user', 18) }}User</button>
+        </div>
+    </header>
+
+    <section class="ls-center">
+      <div class="ls-glow">
+        <div class="ls-card">
+          <div class="ls-card-in">
+            <span class="brand-mark brand-mark-lg">{{ icon('gamepad-2', 40) }}</span>
+            <h1 class="wordmark">PS <em>RENTAL</em></h1>
+            <p class="ls-sub"><i></i>Login to Your Account<i></i></p>
+
+            {% with pesan = get_flashed_messages(with_categories=true) %}
+                {% for kategori, isi in pesan %}
+                    <div class="flash {{ kategori }}">{{ isi }}</div>
+                {% endfor %}
+            {% endwith %}
+
+            <form method="post" class="ls-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <label class="field">
+                    <span class="field-ico">{{ icon('user', 22) }}</span>
+                    <input type="text" name="username" id="username" placeholder="Username"
+                           aria-label="Username" required autofocus autocomplete="username">
+                </label>
+
+                <label class="field">
+                    <span class="field-ico">{{ icon('lock', 22) }}</span>
+                    <input type="password" name="password" id="password" placeholder="Password"
+                           aria-label="Password" required autocomplete="current-password">
+                    <button type="button" class="eye" data-toggle-pass aria-label="Tampilkan atau sembunyikan password">
+                        <span class="eye-off">{{ icon('eye-off', 20) }}</span>
+                        <span class="eye-on">{{ icon('eye', 20) }}</span>
+                    </button>
+                </label>
+
+                <button type="submit" class="ls-btn">{{ icon('log-in', 22) }}Login</button>
+            </form>
+
+            <p class="ls-foot"><i></i>Rental PS, Mainkan Tanpa Batas<i></i></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="ls-bottom">
+        <ul class="ls-fitur">
+            <li>{{ icon('gamepad-2', 28) }}<span>Koleksi Game<br>Lengkap</span></li>
+            <li>{{ icon('zap', 28) }}<span>Proses Cepat</span></li>
+            <li>{{ icon('headphones', 28) }}<span>Harga<br>Terjangkau</span></li>
+        </ul>
+        <p class="ls-slogan">RENTAL PLAYSTATION<br>SOLUSI GAMING TERBAIK!</p>
+    </footer>
+
+</div>
+{% endblock %}

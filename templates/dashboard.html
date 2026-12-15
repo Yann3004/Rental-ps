@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>{{ 'Dashboard' if session.role == 'ADMIN' else 'Denah ruangan' }}</h1>
+<p class="muted">
+  Selamat datang, <strong class="nama">{{ session.username }}</strong>!
+  ({{ 'Mengelola seluruh data dan transaksi' if session.role == 'ADMIN' else 'Hanya dapat melihat informasi' }}).
+</p>
+
+<section class="ringkas card" aria-label="Ringkasan"
+         data-ok="{{ stat.tersedia }}" data-rent="{{ stat.disewa }}" data-maint="{{ stat.maintenance }}">
+  <div>
+    <p class="label">Okupansi Unit</p>
+    <div class="bar" role="img"
+         aria-label="{{ stat.tersedia }} tersedia, {{ stat.disewa }} disewa, {{ stat.maintenance }} maintenance">
+      <i class="seg-ok"></i><i class="seg-rent"></i><i class="seg-maint"></i>
+    </div>
+    <p class="legend">
+      <span class="c-ok">{{ stat.tersedia }} tersedia</span>
+      {% if session.role == 'ADMIN' %}<span class="c-rent">{{ stat.disewa }} disewa</span>{% endif %}
+      <span class="c-maint">{{ stat.maintenance }} maintenance</span>
+    </p>
+    {% if session.role != 'ADMIN' %}
+    <p class="muted kecil">Unit yang sedang disewa tidak ditampilkan. Pilih unit tersedia untuk memesan.</p>
+    {% endif %}
+  </div>
+
+  <div class="angka">
+    {% if session.role == 'ADMIN' %}
+    <div><p class="label">Total Unit</p><p class="num besar">{{ stat.total_unit }}</p></div>
+    <div><p class="label">Pendapatan hari ini</p><p class="num besar">{{ pendapatan|rupiah }}</p></div>
+    <div><p class="label">Denda berjalan</p><p class="num besar c-over" id="denda-total">Rp0</p></div>
+    <div><p class="label">Transaksi aktif</p><p class="num besar">{{ stat.aktif }}</p></div>
+    {% else %}
+    <div><p class="label">Total Unit</p><p class="num besar">{{ stat.tersedia + stat.maintenance }}</p></div>
+    {% endif %}
+  </div>
+</section>
+
+<div id="denah" data-now="{{ now_ms }}" data-denda="{{ denda_per_jam }}">
+{% for z in zona %}
+  <section class="zona">
+    <h2 class="zona-judul">{{ z.judul }} <span>{{ z.seri }}</span></h2>
+    <div class="petak-grid">
+    {% for u in z.unit %}
+      {% set s = 'maint' if u.status == 'Maintenance' else ('rent' if u.status == 'Disewa' else 'ok') %}
+      <a class="petak" data-s="{{ s }}" href="{{ url_for('playstation_game', ps_id=u.id) }}"
+         data-tarif="{{ u.tarif_per_jam }}"
+         {% if u.mulai_ms %}data-mulai="{{ u.mulai_ms }}" data-selesai="{{ u.selesai_ms }}" data-durasi="{{ u.durasi }}"{% endif %}>
+        <span class="petak-atas">
+          <span><b class="seri">{{ u.tipe }}</b><small class="num">{{ u.nama_ps }}</small></span>
+          <span class="chip c-{{ s }}" data-chip>
+            {% if s == 'ok' %}{{ icon('circle-check', 12) }}Tersedia
+            {% elif s == 'maint' %}{{ icon('wrench', 12) }}Maintenance
+            {% else %}{{ icon('timer', 12) }}Disewa{% endif %}
+          </span>
+        </span>
+        <span class="petak-tengah">
+          <span class="ring {{ 'idle' if s == 'ok' }}">
+            <span>{{ icon('wrench' if s == 'maint' else 'gamepad-2', 24) }}</span>
+          </span>
+          {% if s == 'rent' %}
+            <span class="petak-info">
+              <b class="num waktu" data-waktu>--:--:--</b>
+              <small>{{ (u.pelanggan if session.role == 'ADMIN' else '') }}{% if u.game %} · {{ u.game }}{% endif %}</small>
+            </span>
+          {% elif s == 'ok' %}
+            <span class="petak-info"><b class="num">{{ u.tarif_per_jam|rupiah }}</b><small>per jam</small></span>
+          {% else %}
+            <span class="petak-info"><small>Sedang diperbaiki.<br>Belum bisa disewa.</small></span>
+          {% endif %}
+        </span>
+        {% if s == 'rent' %}<span class="num denda" data-denda-teks></span>{% endif %}
+      </a>
+    {% endfor %}
+    </div>
+  </section>
+{% else %}
+  <p class="muted">Belum ada unit. Tambahkan lewat menu Data PS.</p>
+{% endfor %}
+</div>
+
+<p class="muted kecil catatan">
+  {{ icon('clock', 14) }}
+  Klik petak untuk melihat daftar game unit. Hitung mundur mengikuti jam server; denda
+  {{ denda_per_jam|rupiah }} per jam keterlambatan, dibulatkan ke atas.
+</p>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/denah.js') }}"></script>
+{% endblock %}

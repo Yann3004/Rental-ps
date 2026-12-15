@@ -1,0 +1,13 @@
+# Rahasia dan data lokal: JANGAN di-commit ke GitHub
+.env
+.env.*
+!.env.example
+database.db
+data/
+
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+.pytest_cache/
